@@ -1,10 +1,10 @@
-# 🗺️ Corporate Spatial Information System (Web-GIS Platform)
+#Corporate Spatial Information System (Web-GIS Platform)
 
 Sebuah platform **Web-GIS interaktif berbasis Full-Stack Web** yang mengintegrasikan data spasial wilayah operasi dengan berita/kegiatan lokasi secara *real-time*. Platform ini dirancang untuk memudahkan visualisasi data peta geospasial (GeoJSON/SHP) sekaligus memberikan informasi kontekstual terkini di setiap zona/wilayah terkait.
 
 ---
 
-## 🚀 Fitur Utama
+##Fitur Utama
 
 - **🗺️ Interactive Map Layering:** Visualisasi layer geospasial interaktif menggunakan React-Leaflet yang mendukung peta dasar (Basemap), kontur, hingga zonasi/polygon kelerengan & ketinggian.
 - **📰 Location-Based News Popup:** Pop-up interaktif berbasis lokasi. Saat layer/zona pada peta diklik, sistem akan menampilkan daftar berita terkini yang relevan dengan area tersebut.
@@ -14,7 +14,7 @@ Sebuah platform **Web-GIS interaktif berbasis Full-Stack Web** yang mengintegras
 
 ---
 
-## 🛠️ Perkakas & Teknologi (Tech Stack)
+##Perkakas & Teknologi (Tech Stack)
 
 ### **Frontend**
 - **React.js** (Vite / CRA)

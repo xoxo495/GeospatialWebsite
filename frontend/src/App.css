@@ -1,0 +1,481 @@
+* {
+    font-family: "poppins";
+}
+
+.bg-login {
+    backdrop-filter: blur(2px);
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.651), rgba(0, 0, 0, 0.651), rgba(0, 0, 0, 0.651)), url('/public/Image/Background/bg-truck.jpg');
+    height: 100vh;
+    background-size: cover;
+    background-position: center;
+}
+
+.card-login {
+    background-color: rgba(255, 255, 255, 0.342);
+}
+
+.carousel-item {
+    height: 100vh;
+    background-color: #000;
+}
+
+.carousel-item img {
+    object-fit: cover;
+    height: 100%;
+    width: 100%;
+}
+
+.bg-carousel-1 {
+    background: url('/public/Image/Background/ac9caba6-67d1-4879-a003-492737821cbd.jpg');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+}
+
+.bg-carousel-2 {
+    background: url('/public/Image/Background/3e700277-fee4-4224-a980-9ea0cddc693a (1).jpg');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+}
+
+.bg-carousel-3 {
+    background: linear-gradient(to right, #11525854, #f1602283), url('/public/Image/Background/CampAwakMasJPEG.jpg');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+}
+
+.btn-carousel-1 {
+    height: 5vh;
+}
+
+.responsive-iframe-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+}
+
+.responsive-iframe-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+#beritaSlider::-webkit-scrollbar {
+    display: none;
+}
+
+#dokEsg-slider::-webkit-scrollbar {
+    display: none;
+}
+
+#thumbnailScroll::-webkit-scrollbar {
+    display: none;
+}
+
+.bg-card-lingkungan {
+    height: 100vh;
+    background-size: cover;
+    background-position: center;
+}
+
+.bg-bawah {
+    background: linear-gradient(to right, #115258c2, #115258c2), url('/public/Image/login.jpg');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+}
+
+.garis-putih {
+    background-color: white;
+    width: 2px;
+    height: 20vh;
+}
+
+.img-tentang {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.459), rgba(0, 0, 0, 0.459)), url('/public/Image/Background/bg-truck.jpg');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+}
+
+.nav-a h5 {
+    color: #000;
+    transition: color 0.3s ease;
+}
+
+.nav-a h5:hover {
+    color: #F16022 !important;
+}
+
+.garis-nav {
+    background-color: white;
+    width: 2px;
+    height: 80px;
+}
+
+.bg-bisnis {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.459), rgba(0, 0, 0, 0.459)), url('/public/Image/Background/business-bg.jpg');
+    height: 100vh;
+    background-size: cover;
+    background-position: cover;
+}
+
+.garis-aw-p {
+    background-color: rgb(73, 73, 73);
+    width: 5px;
+    height: 30vh;
+}
+
+.bg-esg {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.575), rgba(0, 0, 0, 0.575)), url('/public/Image/Background/esg-bg.jpg');
+    height: 100vh;
+    background-size: cover;
+    background-position: cover;
+}
+
+.garis-bawah-esg {
+    height: 5px;
+    width: 100%;
+    background-color: #000;
+}
+
+.garis-esg {
+    background-color: rgb(87, 87, 87);
+    height: 20vh;
+    width: 3px;
+}
+
+.active-esg h1 {
+    color: #115258 !important;
+    font-weight: bold !important;
+}
+
+.active-esg .garis-bawah-esg {
+    height: 10px;
+    width: 100%;
+    background-color: #F16022;
+}
+
+.garis-berita {
+    width: 1px;
+    height: 30vh;
+    background-color: rgb(0, 0, 0);
+}
+
+
+/* ========================================================== */
+
+@media (max-width: 767.98px) {
+    .navbar .row.align-items-center {
+        flex-direction: row !important;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .navbar .col-auto {
+        display: none;
+    }
+
+    .navbar .col-md-2,
+    .navbar .col-md-1 {
+        width: auto !important;
+        max-width: 120px;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .navbar .col-md-2 img.navbar-brand {
+        max-width: 120px !important;
+    }
+
+    .navbar .col-md-1 img.navbar-brand {
+        max-width: 60px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    p.fs-3 {
+        font-size: 1rem !important;
+    }
+
+    .dokEsg-slider-item {
+        width: 200px;
+    }
+
+    .card-custom {
+        height: 250px;
+    }
+
+    .card.responsive-height {
+        height: 250px !important;
+    }
+
+    p.deskripsi-lingkungan {
+        font-size: 15px;
+        line-height: 1.2;
+    }
+
+    .card-berita {
+        height: 300px !important;
+    }
+
+    .responsive-image-container {
+        height: 50vh !important;
+    }
+}
+
+.deskripsi-lingkungan {
+    font-size: 1.75rem;
+}
+
+@media (max-width: 768px) {
+    .deskripsi-lingkungan {
+        font-size: 15px;
+    }
+}
+
+.dokEsg-slider-item {
+    width: 600px;
+}
+
+@media (max-width: 992px) {
+    .dokEsg-slider-item {
+        width: 450px;
+    }
+}
+
+@media (max-width: 400px) {
+    .instagram-media {
+        min-width: 100% !important;
+    }
+}
+
+.card-custom {
+    height: 500px;
+}
+
+.search-bar {
+    filter: drop-shadow(2px 2px 1px rgb(196, 196, 196));
+}
+
+.berita-active {
+    font-weight: bold;
+    color: #F16022;
+}
+
+.berita-active-green {
+    font-weight: bold;
+    color: #115258;
+}
+
+.fs-7 {
+    font-size: 0.75rem !important;
+}
+
+.fs-7 {
+    font-size: 0.7rem !important;
+}
+
+@media (min-width: 768px) {
+    .fs-md-5 {
+        font-size: 1.25rem !important;
+    }
+
+    .fs-md-6 {
+        font-size: 1rem !important;
+    }
+}
+
+.description-limit {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+}
+
+@media (min-width: 768px) {
+    .description-limit {
+        overflow: visible;
+        text-overflow: unset;
+        max-width: unset;
+    }
+}
+
+.nav-link.nav-hijau-actv {
+    color: #F16022 !important;
+    padding-bottom: 0.25rem;
+}
+
+.nav-link h5 {
+    color: white;
+}
+
+.nav-link.nav-hijau-actv h5 {
+    color: #F16022 !important;
+}
+
+.navbar-hijau {
+    color: #115258 !important;
+}
+
+.navbar .dropdown-menu {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: opacity 1.5s ease-in-out,
+        transform 1.5s ease-in-out,
+        visibility 1.5s ease-in-out;
+    display: block;
+    pointer-events: none;
+}
+
+.navbar .dropdown-menu {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(0px);
+    transition: opacity 0.3s ease-in-out,
+        transform 0.3s ease-in-out,
+        visibility 0.3s ease-in-out;
+    display: block;
+    pointer-events: none;
+}
+
+.navbar .dropdown-menu.show-custom {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    pointer-events: auto;
+}
+
+.ck-editor__editable {
+    min-height: 400px;
+}
+
+@media (max-width: 575.98px) {
+    .row.p-5 {
+        padding: 1rem !important;
+    }
+
+    .foto-utama-galeri-hp h5 {
+        font-size: 0.8rem !important;
+        padding: 0.8rem !important;
+    }
+
+    .foto-utama-galeri-hp {
+        height: 300px !important;
+    }
+
+    #thumbnailScroll {
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        white-space: nowrap !important;
+        max-height: 120px !important;
+        width: 100% !important;
+        padding: 0.5rem !important;
+    }
+
+    #thumbnailScroll .card {
+        width: 120px !important;
+        flex-shrink: 0;
+    }
+
+    #thumbnailScroll .card-body {
+        padding: 0.3rem !important;
+    }
+
+    #thumbnailScroll .card-title {
+        font-size: 0.6rem !important;
+    }
+}
+
+.card-login {
+    background-color: #ffffff31 !important;
+    backdrop-filter: blur(3px);
+}
+
+.garis-cuaca {
+    background-color: #115258;
+    height: 30px;
+    width: 2px;
+}
+
+.weather-card-popup {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.3s ease-out, visibility 0.3s ease-out, transform 0.3s ease-out;
+    transform: translateX(-50%) translateY(10px);
+}
+
+.weather-card-popup.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+.weather-icon-animated {
+    animation: float 3s ease-in-out infinite;
+}
+
+.card-cuaca {
+    background-color: rgba(255, 255, 255, 0.048) !important;
+    backdrop-filter: blur(10px);
+}
+
+.bg-karir {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.829), rgba(1, 50, 51, 0.705), rgba(1, 50, 51, 0.644)),
+        url("/public/Image/Background/bg-karir.webp");
+    background-size: cover;
+    background-position: center;
+    height: 60vh;
+}
+
+.sidebar-active-link {
+    background-color: #F16022;
+    color: white !important;
+    border-radius: 5px;
+}
+
+.hover-bg:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+}
+
+.zoom-card {
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.zoom-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.zoom-card:hover {
+    transform: scale(1.05);
+}

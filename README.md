@@ -14,7 +14,7 @@ Sebuah platform **Web-GIS interaktif berbasis Full-Stack Web** yang mengintegras
 
 ---
 
-##Perkakas & Teknologi (Tech Stack)
+## Perkakas & Teknologi (Tech Stack)
 
 ### **Frontend**
 - **React.js** (Vite / CRA)

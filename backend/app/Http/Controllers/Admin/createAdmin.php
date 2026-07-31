@@ -266,14 +266,18 @@ class createAdmin extends Controller
         ], 200);
     }
 
-    function createWeather()
+
+
+
+    public function createWeather()
     {
         $weathers = \App\Models\Weather::all();
         $sample_weather = $weathers->first();
 
         $return_response = [];
 
-        if (now() > $sample_weather->updated_at->addHour()) {
+        // Cek apakah data sudah lebih dari 1 jam
+        if ($sample_weather && now() > $sample_weather->updated_at->addHour()) {
             try {
                 foreach ($weathers as $weather) {
                     $response = Http::get('https://api.openweathermap.org/data/2.5/weather', [
@@ -301,43 +305,17 @@ class createAdmin extends Controller
                         $weather->updated_at = now()->toDateTimeString();
                         $weather->save();
                     }
-                    $return_response[] = [
-                        "city_id"     => $weather->city_id,
-                        "city_name"   => $weather->city_name,
-                        "temp"        => $weather->temp,
-                        "humidity"    => $weather->humidity,
-                        "wind_speed"  => $weather->wind_speed,
-                        "cloudiness"  => $weather->cloudiness,
-                        "weather_id"  => $weather->weather_id,
-                        "weather_icon" => $weather->weather_icon,
-                    ];
+
+                    $return_response[] = $this->formatWeatherPayload($weather);
                 }
             } catch (\Exception $e) {
                 foreach ($weathers as $weather) {
-                    $return_response[] = [
-                        "city_id"     => $weather->city_id,
-                        "city_name"   => $weather->city_name,
-                        "temp"        => $weather->temp,
-                        "humidity"    => $weather->humidity,
-                        "wind_speed"  => $weather->wind_speed,
-                        "cloudiness"  => $weather->cloudiness,
-                        "weather_id"  => $weather->weather_id,
-                        "weather_icon" => $weather->weather_icon,
-                    ];
+                    $return_response[] = $this->formatWeatherPayload($weather);
                 }
             }
         } else {
             foreach ($weathers as $weather) {
-                $return_response[] = [
-                    "city_id"     => $weather->city_id,
-                    "city_name"   => $weather->city_name,
-                    "temp"        => $weather->temp,
-                    "humidity"    => $weather->humidity,
-                    "wind_speed"  => $weather->wind_speed,
-                    "cloudiness"  => $weather->cloudiness,
-                    "weather_id"  => $weather->weather_id,
-                    "weather_icon" => $weather->weather_icon,
-                ];
+                $return_response[] = $this->formatWeatherPayload($weather);
             }
         }
 
@@ -346,6 +324,20 @@ class createAdmin extends Controller
         ], 200);
     }
 
+    private function formatWeatherPayload($weather)
+    {
+        return [
+            "city_id"      => $weather->city_id,
+            "city_name"    => $weather->city_name,
+            "temp"         => $weather->temp,
+            "humidity"     => $weather->humidity,
+            "wind_speed"   => $weather->wind_speed,
+            "cloudiness"   => $weather->cloudiness,
+            "weather_id"   => $weather->weather_id,
+            "weather_icon" => $weather->weather_icon,
+            "updated_at"   => $weather->updated_at ? $weather->updated_at->format('H:i') . ' WITA' : '-',
+        ];
+    }
 
 
     function createMaps(Request $request)

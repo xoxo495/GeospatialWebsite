@@ -4,6 +4,9 @@ import {
   GeoJSON,
   useMap,
   ScaleControl,
+  Marker,
+  Popup,
+  useMapEvents,
 } from "react-leaflet";
 import { useEffect, useState } from "react";
 import L from "leaflet";
@@ -16,12 +19,10 @@ function MapGrid() {
 
   useEffect(() => {
     if (!map) return;
-
-    // Membuat Grid Layer Kustom untuk Garis Lintang (Latitude) & Bujur (Longitude)
     const LatLngGrid = L.GridLayer.extend({
       createTile: function (coords) {
         const tile = document.createElement("div");
-        tile.style.outline = "1px dashed rgba(0, 0, 0, 0.15)"; // Garis grid tipis
+        tile.style.outline = "1px dashed rgba(0, 0, 0, 0.15)";
         tile.style.display = "flex";
         tile.style.alignItems = "flex-end";
         tile.style.justifyContent = "flex-start";
@@ -29,8 +30,6 @@ function MapGrid() {
         tile.style.color = "rgba(0, 0, 0, 0.4)";
         tile.style.fontSize = "10px";
         tile.style.fontFamily = "monospace";
-
-        // Menghitung estimasi koordinat berdasarkan ukuran tile dan zoom
         const nwPoint = coords.scaleBy(this.getTileSize());
         const nwLatLng = map.unproject(nwPoint, coords.z);
 
@@ -46,12 +45,9 @@ function MapGrid() {
     const gridLayer = new LatLngGrid({
       tileSize: 256,
       opacity: 0.8,
-      zIndex: 500, // Berada di bawah objek GeoJSON agar tidak menghalangi klik
+      zIndex: 500,
     });
-
     gridLayer.addTo(map);
-
-    // Bersihkan grid saat komponen dibongkar (unmount)
     return () => {
       map.removeLayer(gridLayer);
     };
@@ -59,34 +55,26 @@ function MapGrid() {
 
   return null;
 }
-
-// 🔹 Komponen untuk zoom otomatis ke layer aktif
 function FitToLayer({ layers, activeLayers }) {
   const map = useMap();
 
   useEffect(() => {
     if (!map || activeLayers.length === 0) return;
-
-    // Ambil semua GeoJSON dari layer aktif
     const activeGeoJSONs = layers
       .flatMap((mapItem) =>
         mapItem.layers.filter((l) => activeLayers.includes(l.nama_layer)),
       )
       .map((l) => l.geojson_data)
       .filter(Boolean);
-
     if (activeGeoJSONs.length === 0) return;
-
     const group = L.featureGroup(
       activeGeoJSONs.map((geojson) => L.geoJSON(geojson)),
     );
-
     const bounds = group.getBounds();
-
     if (bounds.isValid()) {
       map.fitBounds(bounds, {
-        padding: [80, 80], // sedikit ruang di tepi
-        maxZoom: 17, // zoom maksimum, masih kelihatan detail tapi tidak terlalu dekat
+        padding: [80, 80],
+        maxZoom: 17,
       });
     }
   }, [activeLayers, layers, map]);
@@ -137,6 +125,119 @@ function BasemapSwitcher({ basemap }) {
   return null;
 }
 
+// 🔹 Sub-komponen untuk menangani Marker Cuaca & Event Zoom
+function WeatherMarkers({ weatherList, onSelectCity }) {
+  const [currentZoom, setCurrentZoom] = useState(6);
+
+  const map = useMapEvents({
+    zoomend() {
+      setCurrentZoom(map.getZoom());
+    },
+  });
+
+  // Tampilkan marker saat unzoom (zoom <= 13)
+  const MAX_ZOOM_THRESHOLD = 13;
+
+  if (currentZoom > MAX_ZOOM_THRESHOLD) {
+    return null;
+  }
+
+  return (
+    <>
+      {weatherList.map((cityData, index) => {
+        let lat = cityData.lat;
+        let lon = cityData.lon;
+
+        // Fallback koordinat jika backend tidak mengirim lat/lon
+        if (!lat || !lon) {
+          const fallback = CITY_COORDINATES[cityData.city_name];
+          if (fallback) {
+            lat = fallback[0];
+            lon = fallback[1];
+          }
+        }
+
+        if (!lat || !lon) return null;
+
+        return (
+          <Marker
+            key={cityData.id || index}
+            position={[lat, lon]}
+            icon={createWeatherIcon(cityData.weather_icon)}
+            eventHandlers={{
+              click: () => {
+                // Klik marker LANGSUNG kirim data kota ke Widget Besar di bawah
+                onSelectCity(cityData);
+              },
+            }}
+          /> // <-- Popup DIHAPUS TOTAL dari sini
+        );
+      })}
+    </>
+  );
+}
+
+// Helper untuk membuat Leaflet DivIcon kustom berisi ikon cuaca OpenWeather
+const createWeatherIcon = (iconCode) => {
+  return L.divIcon({
+    className: "custom-weather-marker",
+    html: `
+      <style>
+        @keyframes weatherPulse {
+          0% { box-shadow: 0 0 0 0 rgba(241, 96, 34, 0.8); }
+          70% { box-shadow: 0 0 0 10px rgba(241, 96, 34, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(241, 96, 34, 0); }
+        }
+        @keyframes weatherFloat {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-5px); }
+        }
+        .animated-weather-marker {
+          animation: weatherFloat 3s ease-in-out infinite, weatherPulse 2s infinite;
+          transition: all 0.3s ease;
+        }
+        .animated-weather-marker:hover {
+          transform: scale(1.2) !important;
+          cursor: pointer;
+        }
+      </style>
+
+      <div class="animated-weather-marker" style="
+        background: rgba(24, 28, 36, 0.90); /* 🟢 GELAP MODERN */
+        border-radius: 50%;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border: 2px solid #F16022;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+      ">
+        <img 
+          src="https://openweathermap.org/img/wn/${iconCode}.png" 
+          style="width: 32px; height: 32px; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));" 
+          alt="Weather Icon"
+        />
+      </div>
+    `,
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
+  });
+};
+const CITY_COORDINATES = {
+  Jakarta: [-6.2088, 106.8456],
+  Luwu: [-2.54, 120.32],
+  Makassar: [-5.1477, 119.4327],
+  Palopo: [-2.9944, 120.1956],
+  Belopa: [-3.2381, 120.3381],
+  Cimpu: [-3.28, 120.35],
+  Bajo: [-3.3512, 120.3168],
+  Latimojong: [-3.3421, 120.0614],
+  Suli: [-3.515, 120.3704],
+};
+
 function WebGIS() {
   const [layers, setLayers] = useState([]);
   const [activeLayers, setActiveLayers] = useState([]);
@@ -148,6 +249,87 @@ function WebGIS() {
   const [selectedLocationName, setSelectedLocationName] = useState("");
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const [weatherData, setWeatherData] = useState([]);
+  const [loadingWeather, setLoadingWeather] = useState(true);
+  const [weatherList, setWeatherList] = useState([]);
+  const [selectedWeatherCity, setSelectedWeatherCity] = useState(null);
+
+  // Fetch Data Cuaca
+  useEffect(() => {
+    const getDataWeather = async () => {
+      setLoadingWeather(true);
+      try {
+        const res = await axios.post("http://127.0.0.1:8000/api/admin/weather");
+        let fetchedWeather = res.data.weather || [];
+
+        setWeatherList(fetchedWeather);
+
+        // 🔹 Set default kota pertama jika ada
+        if (fetchedWeather.length > 0) {
+          setSelectedWeatherCity(fetchedWeather[0]);
+        }
+      } catch (error) {
+        console.error("Error fetching weather data:", error);
+      } finally {
+        setLoadingWeather(false);
+      }
+    };
+
+    getDataWeather();
+  }, []);
+
+  // Helper Pemetaan Kondisi Cuaca
+  const getWeatherCondition = (id) => {
+    if (id >= 200 && id <= 232) {
+      return {
+        label: "Badai Petir",
+        video: "/Cuaca/Badai_petir.mp4",
+        icon: "bi-cloud-lightning-rain-fill",
+      };
+    } else if (id >= 300 && id <= 321) {
+      return {
+        label: "Gerimis",
+        video: "/Cuaca/Gerimis.mp4",
+        icon: "bi-cloud-drizzle-fill",
+      };
+    } else if (id >= 500 && id <= 531) {
+      return {
+        label: "Hujan",
+        video: "/Cuaca/Hujan.mp4",
+        icon: "bi-cloud-rain-fill",
+      };
+    } else if (id >= 701 && id <= 781) {
+      return {
+        label: "Kabut",
+        video: "/videos/fog.mp4",
+        icon: "bi-cloud-haze2-fill",
+      };
+    } else if (id === 800) {
+      return {
+        label: "Cerah",
+        video: "/videos/clear.mp4",
+        icon: "bi-sun-fill",
+      };
+    } else if (id === 801 || id === 802) {
+      return {
+        label: "Berawan",
+        video: "/videos/clouds.mp4",
+        icon: "bi-cloud-sun-fill",
+      };
+    } else if (id === 803 || id === 804) {
+      return {
+        label: "Mendung",
+        video: "/videos/overcast.mp4",
+        icon: "bi-clouds-fill",
+      };
+    } else {
+      return {
+        label: "Tidak Diketahui",
+        video: "/videos/clear.mp4",
+        icon: "bi-question-circle-fill",
+      };
+    }
+  };
 
   useEffect(() => {
     fetch("http://127.0.0.1:8000/api/user/webGis")
@@ -566,6 +748,12 @@ function WebGIS() {
                 metric={true}
               />
               <MapGrid />
+              {/* Di dalam <MapContainer> */}
+              {/* Di dalam <MapContainer> */}
+              <WeatherMarkers
+                weatherList={weatherList}
+                onSelectCity={(cityData) => setSelectedWeatherCity(cityData)}
+              />
 
               {layers.flatMap((mapItem) =>
                 mapItem.layers
@@ -777,76 +965,279 @@ function WebGIS() {
 
           {/* 📇 CARD INFORMASI (Ukuran sedang di bagian bawah) */}
           <div
-            className="bg-white border-top shadow d-flex flex-column p-3"
+            className="bg-light border-top shadow p-3"
             style={{
               height: "35%",
               width: "100%",
+              overflow: "hidden",
             }}
           >
-            {/* Header Card */}
-            <div className="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-              <h6
-                className="m-0 fw-bold text-dark text-uppercase tracking-wider"
-                style={{ fontSize: "0.85rem" }}
-              >
-                <i className="bi bi-info-circle me-2 text-primary"></i>{" "}
-                Informasi Atribut Objek
-              </h6>
-              {selectedFeature && (
-                <button
-                  className="btn btn-sm btn-outline-secondary py-0 px-2"
-                  style={{ fontSize: "0.75rem" }}
-                  onClick={() => setSelectedFeature(null)}
-                >
-                  Reset Pilihan
-                </button>
-              )}
-            </div>
+            <div className="row g-3 h-100">
+              {/* CARD 1: INFORMASI ATRIBUT OBJEK (KIRI - LEBAR 7 COLUMN) */}
+              <div className="col-md-7 h-100">
+                <div className="card h-100 border-0 shadow-sm d-flex flex-column p-3">
+                  {/* Header Card Atribut */}
+                  <div className="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <h6
+                      className="m-0 fw-bold text-dark text-uppercase tracking-wider d-flex align-items-center"
+                      style={{ fontSize: "0.85rem" }}
+                    >
+                      <i className="bi bi-info-circle me-2 text-primary fs-6"></i>
+                      Informasi Atribut Objek
+                    </h6>
+                    {selectedFeature && (
+                      <button
+                        className="btn btn-sm btn-outline-secondary py-0 px-2"
+                        style={{ fontSize: "0.75rem" }}
+                        onClick={() => setSelectedFeature(null)}
+                      >
+                        Reset Pilihan
+                      </button>
+                    )}
+                  </div>
 
-            {/* Konten Tabel Atribut */}
-            <div className="flex-grow-1" style={{ overflowY: "auto" }}>
-              {selectedFeature ? (
-                <div className="table-responsive">
-                  <table
-                    className="table table-sm table-striped table-hover align-middle border m-0"
-                    style={{ fontSize: "0.85rem" }}
-                  >
-                    <thead className="table-dark">
-                      <tr>
-                        <th style={{ width: "30%" }}>Atribut</th>
-                        <th>Nilai (Value)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.entries(selectedFeature).map(([key, value]) => (
-                        <tr key={key}>
-                          <td className="text-secondary fw-semibold bg-light">
-                            {key}
-                          </td>
-                          <td className="text-dark fw-bold">{value ?? "-"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  {/* Konten Tabel Atribut */}
+                  <div className="flex-grow-1" style={{ overflowY: "auto" }}>
+                    {selectedFeature ? (
+                      <div className="table-responsive">
+                        <table
+                          className="table table-sm table-striped table-hover align-middle border m-0"
+                          style={{ fontSize: "0.85rem" }}
+                        >
+                          <thead className="table-dark">
+                            <tr>
+                              <th style={{ width: "35%" }}>Atribut</th>
+                              <th>Nilai (Value)</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {Object.entries(selectedFeature).map(
+                              ([key, value]) => (
+                                <tr key={key}>
+                                  <td className="text-secondary fw-semibold bg-light">
+                                    {key}
+                                  </td>
+                                  <td className="text-dark fw-bold">
+                                    {value ?? "-"}
+                                  </td>
+                                </tr>
+                              ),
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="h-100 d-flex flex-column align-items-center justify-content-center text-muted rounded-3 bg-light p-3 border border-dashed">
+                        <i
+                          className="bi bi-cursor-fill text-secondary opacity-50 mb-1"
+                          style={{ fontSize: "1.5rem" }}
+                        ></i>
+                        <span className="fw-bold text-dark small">
+                          Tidak ada objek terpilih
+                        </span>
+                        <p
+                          className="text-center m-0 small opacity-75"
+                          style={{ maxWidth: "350px" }}
+                        >
+                          Klik area atau fitur spasial pada peta untuk melihat
+                          detail atribut.
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ) : (
-                <div className="h-100 d-flex flex-column align-items-center justify-content-center text-muted rounded-3 bg-light p-3 border border-dashed">
-                  <i
-                    className="bi bi-cursor-fill text-secondary opacity-50 mb-1"
-                    style={{ fontSize: "1.5rem" }}
-                  ></i>
-                  <span className="fw-bold text-dark small">
-                    Tidak ada objek terpilih
-                  </span>
-                  <p
-                    className="text-center m-0 small opacity-75"
-                    style={{ maxWidth: "400px" }}
-                  >
-                    Klik area atau fitur spasial pada peta di atas untuk melihat
-                    detail tabel atributnya di sini.
-                  </p>
-                </div>
-              )}
+              </div>
+
+              {/* CARD 2: WEATHER WIDGET (KANAN - LEBAR 5 COLUMN) */}
+              <div className="col-md-5 h-100">
+                {loadingWeather ? (
+                  <div className="p-3 text-center text-muted border rounded-3 bg-white h-100 d-flex align-items-center justify-content-center">
+                    <small>Memuat data cuaca...</small>
+                  </div>
+                ) : weatherList && weatherList.length > 0 ? (
+                  (() => {
+                    const weather =
+                      selectedWeatherCity ||
+                      weatherList.find(
+                        (w) => w.city_name?.toLowerCase() === "Latimojong",
+                      ) ||
+                      weatherList[0];
+                    const condition = getWeatherCondition(weather.weather_id);
+                    return (
+                      <div className="card h-100 border-0 shadow-sm d-flex flex-column p-3 text-white position-relative overflow-hidden rounded-3">
+                        {/* Background Video */}
+                        <video
+                          key={condition.video}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="position-absolute top-0 start-0 w-100 h-100"
+                          style={{ objectFit: "cover", zIndex: 0 }}
+                        >
+                          <source src={condition.video} type="video/mp4" />
+                        </video>
+
+                        {/* Overlay Dark Gradient */}
+                        <div
+                          className="position-absolute top-0 start-0 w-100 h-100"
+                          style={{
+                            background:
+                              "linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.55) 100%)",
+                            zIndex: 1,
+                          }}
+                        ></div>
+
+                        {/* Konten Widget */}
+                        <div
+                          className="position-relative d-flex flex-column justify-content-between h-100"
+                          style={{ zIndex: 2 }}
+                        >
+                          {/* Header Kota & Kategori */}
+                          <div className="d-flex justify-content-between align-items-center pb-1 border-bottom border-white-50">
+                            <h6
+                              className="m-0 fw-bold text-uppercase tracking-wider d-flex align-items-center"
+                              style={{ fontSize: "0.85rem" }}
+                            >
+                              <i className="bi bi-geo-alt-fill me-1 text-danger"></i>{" "}
+                              {weather.city_name}
+                            </h6>
+                            <span
+                              className="badge bg-danger text-white border border-danger-subtle rounded-pill"
+                              style={{ fontSize: "0.65rem" }}
+                            >
+                              <i className={`bi ${condition.icon} me-1`}></i>{" "}
+                              {condition.label}
+                            </span>
+                          </div>
+
+                          {/* Informasi Suhu & Icon */}
+                          <div className="d-flex align-items-center justify-content-between py-1">
+                            <div className="d-flex align-items-center gap-2">
+                              <img
+                                src={`https://openweathermap.org/img/wn/${weather.weather_icon}@2x.png`}
+                                alt={condition.label}
+                                style={{
+                                  width: "50px",
+                                  height: "50px",
+                                  filter:
+                                    "drop-shadow(0px 2px 4px rgba(0,0,0,0.5))",
+                                }}
+                              />
+                              <div>
+                                <h3 className="fw-bold m-0 text-white">
+                                  {Number(weather.temp).toFixed(1)}
+                                  <span className="fs-5 text-white-50">°C</span>
+                                </h3>
+                                <span
+                                  className="text-white-50 small"
+                                  style={{ fontSize: "0.75rem" }}
+                                >
+                                  {condition.label}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="text-end">
+                              <small
+                                className="text-white-50 d-block"
+                                style={{ fontSize: "0.65rem" }}
+                              >
+                                Pembaruan Terakhir
+                              </small>
+                              <span
+                                className="fw-semibold"
+                                style={{ fontSize: "0.75rem" }}
+                              >
+                                {weather.updated_at}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Detail Statistik Cuaca */}
+                          <div className="row g-2 pt-1 border-top border-white-50">
+                            <div className="col-4">
+                              <div
+                                className="p-1 rounded-2 text-center border border-white-50"
+                                style={{
+                                  backgroundColor: "rgba(255, 255, 255, 0.15)",
+                                  backdropFilter: "blur(4px)",
+                                }}
+                              >
+                                <i className="bi bi-droplet-fill text-info d-block mb-1"></i>
+                                <small
+                                  className="text-white-50 d-block"
+                                  style={{ fontSize: "0.65rem" }}
+                                >
+                                  Lembap
+                                </small>
+                                <span
+                                  className="fw-bold text-white"
+                                  style={{ fontSize: "0.75rem" }}
+                                >
+                                  {weather.humidity}%
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="col-4">
+                              <div
+                                className="p-1 rounded-2 text-center border border-white-50"
+                                style={{
+                                  backgroundColor: "rgba(255, 255, 255, 0.15)",
+                                  backdropFilter: "blur(4px)",
+                                }}
+                              >
+                                <i className="bi bi-wind text-warning d-block mb-1"></i>
+                                <small
+                                  className="text-white-50 d-block"
+                                  style={{ fontSize: "0.65rem" }}
+                                >
+                                  Angin
+                                </small>
+                                <span
+                                  className="fw-bold text-white"
+                                  style={{ fontSize: "0.75rem" }}
+                                >
+                                  {weather.wind_speed} m/s
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="col-4">
+                              <div
+                                className="p-1 rounded-2 text-center border border-white-50"
+                                style={{
+                                  backgroundColor: "rgba(255, 255, 255, 0.15)",
+                                  backdropFilter: "blur(4px)",
+                                }}
+                              >
+                                <i className="bi bi-clouds-fill text-light d-block mb-1"></i>
+                                <small
+                                  className="text-white-50 d-block"
+                                  style={{ fontSize: "0.65rem" }}
+                                >
+                                  Awan
+                                </small>
+                                <span
+                                  className="fw-bold text-white"
+                                  style={{ fontSize: "0.75rem" }}
+                                >
+                                  {weather.cloudiness}%
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <div className="p-3 text-center text-muted border rounded-3 bg-white h-100 d-flex align-items-center justify-content-center">
+                    <small>Data cuaca tidak tersedia.</small>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

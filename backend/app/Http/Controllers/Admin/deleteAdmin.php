@@ -18,6 +18,7 @@ use App\Models\Galeri;
 use App\Models\Karir;
 use App\Models\Kontak;
 use App\Models\Layer;
+use App\Models\Locations;
 use App\Models\Maps;
 use App\Models\TataKelola;
 use Illuminate\Support\Facades\File;
@@ -237,6 +238,16 @@ class deleteAdmin extends Controller
         return response()->json([
             'message' => 'Data layer berhasil dihapus.',
             'deleted_id' => $id
+        ], 200);
+    }
+
+    public function deleteLocation($id)
+    {
+        $data = Locations::findOrFail($id);
+        $data->delete();
+
+        return response()->json([
+            'message' => 'Data Location Berhasil di Hapus.',
         ], 200);
     }
 }

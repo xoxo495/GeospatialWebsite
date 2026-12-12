@@ -156,4 +156,5 @@
         // location
         Route::get('/admin/location', [readAdmin::class, 'readLocations']);
         Route::post('/admin/location', [createAdmin::class, 'createLocation']);
+        Route::delete('/admin/location/delete/{id}', [deleteAdmin::class, 'deleteLocation']);
     });

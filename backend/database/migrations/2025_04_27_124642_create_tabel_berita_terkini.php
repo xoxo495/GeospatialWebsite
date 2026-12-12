@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->string('image_berita');
-            // baru
             $table->foreignId('location_id')->nullable()->constrained('locations')->onDelete('cascade');
             $table->string('location_name')->nullable();
             $table->string('judul_berita_id');

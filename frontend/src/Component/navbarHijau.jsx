@@ -164,22 +164,24 @@ function NavbarHijau() {
                     </span>
                   </div>
                 )}
-                {weatherList.find((city) => city.city_name === "Luwu") && (
+                {weatherList.find((city) => city.city_name === "Belopa") && (
                   <div className="d-flex align-items-center gap-2 text-white">
                     <span className="me-2">Luwu:</span>
                     <span style={{ color: "#F16022" }}>
                       {
                         getWeatherCondition(
-                          weatherList.find((city) => city.city_name === "Luwu")
-                            .weather_id,
+                          weatherList.find(
+                            (city) => city.city_name === "Belopa",
+                          ).weather_id,
                         ).label
                       }
                     </span>
                     <span className="text-white">
                       <CountUp
                         end={
-                          weatherList.find((city) => city.city_name === "Luwu")
-                            .temp
+                          weatherList.find(
+                            (city) => city.city_name === "Belopa",
+                          ).temp
                         }
                         duration={1.5}
                         decimals={1}
@@ -189,8 +191,9 @@ function NavbarHijau() {
                     <span style={{ color: "#F16022" }}>
                       <CountUp
                         end={
-                          weatherList.find((city) => city.city_name === "Luwu")
-                            .wind_speed
+                          weatherList.find(
+                            (city) => city.city_name === "Belopa",
+                          ).wind_speed
                         }
                         duration={1.5}
                         decimals={1}

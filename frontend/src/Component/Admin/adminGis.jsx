@@ -47,13 +47,12 @@ function AdminGis() {
   const [isCreatingLocation, setIsCreatingLocation] = useState(false);
   const [newLocationName, setNewLocationName] = useState("");
   // 🔹 State form
+  // 🔹 State form peta baru
   const [newMap, setNewMap] = useState({
     nama_peta: "",
     deskrip_peta: "",
-    nama_layer: "",
     location_id: "",
     location_name: "",
-    geojson: "",
   });
 
   const [newLayer, setNewLayer] = useState({
@@ -150,20 +149,22 @@ function AdminGis() {
       const res = await axios.get("http://127.0.0.1:8000/api/admin/mapGis", {
         headers: { Authorization: `Bearer ${token}` },
       });
-      const maps = res.data.maps || [];
+
+      // 🔹 Ambil data dari res.data.gis
+      const maps = res.data.gis || res.data.maps || res.data.data || [];
+
       setDataGis(maps);
 
       // Otomatis aktifkan layer pertama dari setiap peta agar langsung muncul preview-nya
       const initialActive = {};
       maps.forEach((map) => {
         if (map.layers && map.layers.length > 0) {
-          // Mencentang layer pertama secara default
           initialActive[map.id] = [map.layers[0].id];
         }
       });
       setActiveLayers(initialActive);
     } catch (error) {
-      console.error(error);
+      console.error("Gagal memuat data peta:", error);
       Swal.fire("Error", "Gagal memuat data peta", "error");
     }
   };
@@ -180,38 +181,32 @@ function AdminGis() {
   };
 
   // 🔹 Tambah Peta (API Laravel createGisMap)
+  // 🔹 Tambah Peta (API Laravel createGisMap)
   const handleCreateMap = async (e) => {
     e.preventDefault();
 
     try {
-      // 1. Tentukan nilai location_id & location_name yang akan dikirim
       const payloadMap = {
         nama_peta: newMap.nama_peta,
         deskrip_peta: newMap.deskrip_peta,
-        nama_layer: newMap.nama_layer,
-        geojson: newMap.geojson,
-        // Jika mode input lokasi baru aktif, id di-null-kan dan name diisi string baru
         location_id: isCreatingLocation ? null : newMap.location_id || null,
         location_name: isCreatingLocation
           ? newLocationName.trim()
           : newMap.location_name || null,
       };
 
-      // 2. Langsung eksekusi 1 API ini saja
       await axios.post("http://127.0.0.1:8000/api/admin/mapGis", payloadMap, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
       Swal.fire("Berhasil", "Peta berhasil disimpan!", "success");
 
-      // 3. Reset state form
+      // Reset state form
       setNewMap({
         nama_peta: "",
         deskrip_peta: "",
         location_id: "",
         location_name: "",
-        nama_layer: "",
-        geojson: "",
       });
       setNewLocationName("");
       setIsCreatingLocation(false);
@@ -342,6 +337,129 @@ function AdminGis() {
     }
   };
 
+  const handleDeleteLocation = async () => {
+    if (!newMap.location_id) return;
+
+    const selectedLoc = locations.find(
+      (loc) => loc.id === parseInt(newMap.location_id),
+    );
+    const locationName = selectedLoc ? selectedLoc.name : "lokasi ini";
+
+    const confirmResult = await Swal.fire({
+      title: "Hapus Lokasi?",
+      text: `Apakah kamu yakin ingin menghapus "${locationName}"?`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc3545",
+      confirmButtonText: "Ya, hapus",
+      cancelButtonText: "Batal",
+    });
+
+    if (!confirmResult.isConfirmed) return;
+
+    try {
+      // Memanggil endpoint delete location sesuai route kamu
+      await axios.delete(
+        `http://127.0.0.1:8000/api/admin/location/delete/${newMap.location_id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+
+      Swal.fire({
+        icon: "success",
+        title: "Berhasil",
+        text: "Lokasi berhasil dihapus",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+
+      // Reset pilihan lokasi di state form
+      setNewMap({
+        ...newMap,
+        location_id: "",
+        location_name: "",
+      });
+
+      // Refresh daftar lokasi dari server
+      getLocations();
+    } catch (error) {
+      console.error(error);
+      Swal.fire({
+        icon: "error",
+        title: "Gagal",
+        text: error.response?.data?.message || "Tidak dapat menghapus lokasi",
+      });
+    }
+  };
+  <div className="mb-3">
+    <label className="form-label small fw-bold text-secondary text-uppercase tracking-wider">
+      Pilih Lokasi
+    </label>
+
+    {!isCreatingLocation ? (
+      /* TAMPILAN 1: Bawaan Dropdown + Tombol Hapus */
+      <div className="input-group">
+        <select
+          className="form-select border-2"
+          value={newMap.location_id}
+          onChange={handleLocationChange}
+        >
+          <option value="">-- Pilih Lokasi (Opsional) --</option>
+          {locations.map((loc) => (
+            <option key={loc.id} value={loc.id}>
+              {loc.name}
+            </option>
+          ))}
+          <option value="NEW_LOCATION" className="fw-bold text-primary">
+            + Tambah Lokasi Baru...
+          </option>
+        </select>
+
+        {/* Tombol Hapus Lokasi (Hanya muncul jika lokasi sudah terpilih) */}
+        {newMap.location_id && (
+          <button
+            type="button"
+            className="btn btn-outline-danger"
+            title="Hapus lokasi ini dari database"
+            onClick={handleDeleteLocation}
+          >
+            <i className="bi bi-trash"></i>
+          </button>
+        )}
+      </div>
+    ) : (
+      /* TAMPILAN 2: Berubah jadi Input saat + Tambah Lokasi Baru diklik */
+      <div className="input-group">
+        <input
+          type="text"
+          className="form-control border-2"
+          placeholder="Ketik nama lokasi baru..."
+          value={newLocationName}
+          onChange={(e) => setNewLocationName(e.target.value)}
+          autoFocus
+          required
+        />
+        <button
+          type="button"
+          className="btn btn-outline-secondary"
+          title="Batal & kembali ke dropdown"
+          onClick={() => {
+            setIsCreatingLocation(false);
+            setNewLocationName("");
+            setNewMap({
+              ...newMap,
+              location_id: "",
+              location_name: "",
+            });
+          }}
+        >
+          <i className="bi bi-x-lg"></i>
+        </button>
+      </div>
+    )}
+  </div>;
+
   useEffect(() => {
     getDataGis();
   }, []);
@@ -356,6 +474,7 @@ function AdminGis() {
         {/* 🔹 SECTION 1: FORM INPUT (TWO COLUMNS) */}
         <section className="mb-5">
           <div className="row g-4">
+            {/* Form Tambah Peta Baru */}
             {/* Form Tambah Peta Baru */}
             <div className="col-lg-6">
               <div className="card border-0 shadow-sm rounded-4">
@@ -399,37 +518,47 @@ function AdminGis() {
                       />
                     </div>
 
-                    {/* 🔹 Dropdown Lokasi Baru */}
-                    {/* 🔹 Dropdown Lokasi */}
+                    {/* Dropdown / Input Lokasi */}
                     <div className="mb-3">
                       <label className="form-label small fw-bold text-secondary text-uppercase tracking-wider">
                         Pilih Lokasi
                       </label>
 
                       {!isCreatingLocation ? (
-                        /* TAMPILAN 1: Bawaan Dropdown */
-                        <select
-                          className="form-select border-2"
-                          value={newMap.location_id}
-                          onChange={handleLocationChange}
-                        >
-                          <option value="">
-                            -- Pilih Lokasi (Opsional) --
-                          </option>
-                          {locations.map((loc) => (
-                            <option key={loc.id} value={loc.id}>
-                              {loc.name}
-                            </option>
-                          ))}
-                          <option
-                            value="NEW_LOCATION"
-                            className="fw-bold text-primary"
+                        <div className="input-group">
+                          <select
+                            className="form-select border-2"
+                            value={newMap.location_id}
+                            onChange={handleLocationChange}
                           >
-                            + Tambah Lokasi Baru...
-                          </option>
-                        </select>
+                            <option value="">
+                              -- Pilih Lokasi (Opsional) --
+                            </option>
+                            {locations.map((loc) => (
+                              <option key={loc.id} value={loc.id}>
+                                {loc.name}
+                              </option>
+                            ))}
+                            <option
+                              value="NEW_LOCATION"
+                              className="fw-bold text-primary"
+                            >
+                              + Tambah Lokasi Baru...
+                            </option>
+                          </select>
+
+                          {newMap.location_id && (
+                            <button
+                              type="button"
+                              className="btn btn-outline-danger"
+                              title="Hapus lokasi ini dari database"
+                              onClick={handleDeleteLocation}
+                            >
+                              <i className="bi bi-trash"></i>
+                            </button>
+                          )}
+                        </div>
                       ) : (
-                        /* TAMPILAN 2: Berubah jadi Input saat + Tambah Lokasi Baru diklik */
                         <div className="input-group">
                           <input
                             type="text"
@@ -460,23 +589,6 @@ function AdminGis() {
                       )}
                     </div>
 
-                    {/* <div className="row">
-                      <div className="col-md-6 mb-3">
-                        <label className="form-label small fw-bold text-secondary text-uppercase tracking-wider">
-                          Nama Layer Pertama
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control border-2"
-                          value={newMap.nama_layer}
-                          onChange={(e) =>
-                            setNewMap({ ...newMap, nama_layer: e.target.value })
-                          }
-                          required
-                          placeholder="Nama layer default"
-                        />
-                      </div>
-                    </div> */}
                     <button
                       className="btn btn-lg w-100 text-white mt-2 fw-semibold shadow-sm"
                       style={{ backgroundColor: "#F16022" }}

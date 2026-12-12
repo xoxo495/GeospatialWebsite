@@ -254,6 +254,26 @@ function WebGIS() {
   const [weatherList, setWeatherList] = useState([]);
   const [selectedWeatherCity, setSelectedWeatherCity] = useState(null);
 
+  // Fungsi menggeser urutan layer
+  const moveLayer = (mapIndex, layerIndex, direction) => {
+    setLayers((prevLayers) => {
+      const newLayers = JSON.parse(JSON.stringify(prevLayers));
+      const currentMap = newLayers[mapIndex];
+      const targetIndex = direction === "up" ? layerIndex - 1 : layerIndex + 1;
+
+      // Pastikan tidak out of bounds
+      if (targetIndex < 0 || targetIndex >= currentMap.layers.length)
+        return prevLayers;
+
+      // Tukar posisi layer
+      const temp = currentMap.layers[layerIndex];
+      currentMap.layers[layerIndex] = currentMap.layers[targetIndex];
+      currentMap.layers[targetIndex] = temp;
+
+      return newLayers;
+    });
+  };
+
   // Fetch Data Cuaca
   useEffect(() => {
     const getDataWeather = async () => {
@@ -277,8 +297,6 @@ function WebGIS() {
 
     getDataWeather();
   }, []);
-
-  // Helper Pemetaan Kondisi Cuaca
   const getWeatherCondition = (id) => {
     if (id >= 200 && id <= 232) {
       return {
@@ -301,25 +319,25 @@ function WebGIS() {
     } else if (id >= 701 && id <= 781) {
       return {
         label: "Kabut",
-        video: "/videos/fog.mp4",
+        video: "/Cuaca/Kabut.mp4",
         icon: "bi-cloud-haze2-fill",
       };
     } else if (id === 800) {
       return {
         label: "Cerah",
-        video: "/videos/clear.mp4",
+        video: "/Cuaca/Cerah.mp4",
         icon: "bi-sun-fill",
       };
     } else if (id === 801 || id === 802) {
       return {
         label: "Berawan",
-        video: "/videos/clouds.mp4",
+        video: "/Cuaca/Berawan.mp4",
         icon: "bi-cloud-sun-fill",
       };
     } else if (id === 803 || id === 804) {
       return {
         label: "Mendung",
-        video: "/videos/overcast.mp4",
+        video: "/Cuaca/Mendung.mp4",
         icon: "bi-clouds-fill",
       };
     } else {
@@ -408,8 +426,8 @@ function WebGIS() {
         className="navbar navbar-expand-lg fixed-top shadow-sm px-3 px-md-4"
         style={{
           height: "56px",
-          backgroundColor: "#0F172A",
-          borderBottom: "1px solid #1E293B",
+          backgroundColor: "#115258", // 🟢 Deep Teal Background
+          borderBottom: "1px solid #6C757D", // 🩶 Border Grey
           zIndex: 1005,
         }}
       >
@@ -418,10 +436,10 @@ function WebGIS() {
           <div className="d-flex align-items-center gap-2">
             {/* Button Toggle Sidebar untuk layar mobile/tablet */}
             <button
-              className="btn btn-link text-light p-0 border-0 me-2 d-md-none"
+              className="btn btn-link p-0 border-0 me-2 d-md-none"
               type="button"
               onClick={toggleSidebar}
-              style={{ fontSize: "1.25rem", color: "#F16022" }}
+              style={{ fontSize: "1.25rem", color: "#DD5E2D" }} // 🟠 Aksen Terracotta
               aria-label="Toggle navigation"
             >
               <i className="bi bi-list"></i>
@@ -434,25 +452,26 @@ function WebGIS() {
             >
               <i
                 className="bi bi-geo-alt-fill"
-                style={{ color: "#F16022", fontSize: "1.2rem" }}
+                style={{ color: "#DD5E2D", fontSize: "1.2rem" }} // 🟠 Icon Terracotta
               ></i>
               <span
                 className="fw-bold text-light tracking-wide"
                 style={{ fontSize: "1rem" }}
               >
-                GIS <span style={{ color: "#F16022" }}>PORTAL</span>
+                GIS <span style={{ color: "#DD5E2D" }}>PORTAL</span>{" "}
+                {/* 🟠 Text Terracotta */}
               </span>
             </a>
           </div>
 
-          {/* TENANGA/KANAN: Menu / Status / User Profile */}
+          {/* TENGAH/KANAN: Menu / Status / User Profile */}
           <div className="d-flex align-items-center gap-3">
             {/* Indicator Status Active Layers (Opsional) */}
             <div
               className="d-none d-sm-flex align-items-center gap-2 px-2 py-1 rounded"
               style={{
-                backgroundColor: "#1E293B",
-                border: "1px solid #334155",
+                backgroundColor: "rgba(0, 0, 0, 0.2)", // Transparan gelap
+                border: "1px solid #6C757D", // 🩶 Border Grey
                 fontSize: "0.75rem",
               }}
             >
@@ -461,7 +480,7 @@ function WebGIS() {
                 style={{
                   width: "8px",
                   height: "8px",
-                  backgroundColor: "#F16022",
+                  backgroundColor: "#DD5E2D", // 🟠 Indicator Terracotta
                 }}
               ></span>
               <span className="text-light">
@@ -472,7 +491,7 @@ function WebGIS() {
             {/* User / Quick Action Icon */}
             <button
               className="btn btn-outline-light btn-sm d-flex align-items-center gap-1 border-0"
-              style={{ color: "#94A3B8", backgroundColor: "transparent" }}
+              style={{ color: "#ffffff", backgroundColor: "transparent" }}
             >
               <i className="bi bi-person-circle fs-5"></i>
             </button>
@@ -496,8 +515,8 @@ function WebGIS() {
             left: 0,
             zIndex: 1000,
             width: window.innerWidth < 768 ? "100%" : "",
-            backgroundColor: "#0F172A", // 🟢 Slate Dark background
-            borderColor: "#1E293B !important", // Border gelap
+            backgroundColor: "#115258", // 🟢 Deep Teal Background
+            borderColor: "rgba(108, 117, 125, 0.4) !important", // Border Grey Transparan
           }}
         >
           <div className="d-flex justify-content-end d-md-none mb-3">
@@ -521,10 +540,16 @@ function WebGIS() {
                 className="text-light fw-bold text-uppercase tracking-wider"
                 style={{ fontSize: "0.85rem", letterSpacing: "0.5px" }}
               >
-                <i className="bi bi-layers-half me-2 text-warning"></i>{" "}
+                <i
+                  className="bi bi-layers-half me-2"
+                  style={{ color: "#DD5E2D" }}
+                ></i>{" "}
                 Tampilkan Layer
               </span>
-              <i className="bi bi-chevron-down text-muted small"></i>
+              <i
+                className="bi bi-chevron-down small"
+                style={{ color: "#6C757D" }}
+              ></i>
             </div>
 
             {/* Isi List Layer */}
@@ -564,16 +589,17 @@ function WebGIS() {
                           width: "1.1rem",
                           height: "1.1rem",
                           cursor: "pointer",
-                          accentColor: "#F16022",
+                          accentColor: "#DD5E2D", // 🟠 Aksen Terracotta
                         }}
                       />
                       <label
-                        className="form-check-label ms-2 text-warning fw-bold text-uppercase user-select-none"
+                        className="form-check-label ms-2 fw-bold text-uppercase user-select-none"
                         htmlFor={`group-map-${mapIndex}`}
                         style={{
                           cursor: "pointer",
                           fontSize: "0.75rem",
                           letterSpacing: "0.5px",
+                          color: "#DD5E2D", // 🟠 Judul Induk Terracotta
                         }}
                       >
                         {mapItem.nama_peta}
@@ -584,33 +610,74 @@ function WebGIS() {
                     <div className="d-flex flex-column gap-2 ps-3">
                       {mapItem.layers.map((layer, layerIndex) => (
                         <div
-                          className="form-check d-flex align-items-center ps-0 m-0"
+                          className="d-flex align-items-center justify-content-between text-light pe-2"
                           key={layerIndex}
                         >
-                          <input
-                            className="form-check-input m-0"
-                            type="checkbox"
-                            id={`layer-${mapIndex}-${layerIndex}`}
-                            checked={activeLayers.includes(layer.nama_layer)}
-                            onChange={() => toggleLayer(layer.nama_layer)}
-                            style={{
-                              width: "1.1rem",
-                              height: "1.1rem",
-                              cursor: "pointer",
-                              accentColor: "#F16022",
-                            }}
-                          />
-                          <label
-                            className="form-check-label ms-2 text-light user-select-none"
-                            htmlFor={`layer-${mapIndex}-${layerIndex}`}
-                            style={{
-                              cursor: "pointer",
-                              fontSize: "0.85rem",
-                              fontWeight: "400",
-                            }}
-                          >
-                            {layer.nama_layer}
-                          </label>
+                          <div className="form-check d-flex align-items-center ps-0 m-0 overflow-hidden">
+                            <input
+                              className="form-check-input m-0 flex-shrink-0"
+                              type="checkbox"
+                              id={`layer-${mapIndex}-${layerIndex}`}
+                              checked={activeLayers.includes(layer.nama_layer)}
+                              onChange={() => toggleLayer(layer.nama_layer)}
+                              style={{
+                                width: "1.1rem",
+                                height: "1.1rem",
+                                cursor: "pointer",
+                                accentColor: "#DD5E2D", // 🟠 Aksen Terracotta
+                              }}
+                            />
+                            <label
+                              className="form-check-label ms-2 text-light user-select-none text-truncate"
+                              htmlFor={`layer-${mapIndex}-${layerIndex}`}
+                              style={{
+                                cursor: "pointer",
+                                fontSize: "0.85rem",
+                              }}
+                            >
+                              {layer.nama_layer}
+                            </label>
+                          </div>
+
+                          {/* 🔹 Tombol Geser Layer (Up / Down) */}
+                          <div className="btn-group btn-group-sm flex-shrink-0 ms-2">
+                            <button
+                              type="button"
+                              className="btn btn-sm p-0 px-1 text-light border-0"
+                              onClick={() =>
+                                moveLayer(mapIndex, layerIndex, "up")
+                              }
+                              disabled={layerIndex === 0}
+                              style={{
+                                opacity: layerIndex === 0 ? 0.3 : 1,
+                                color: layerIndex === 0 ? "#6C757D" : "#ffffff",
+                              }}
+                            >
+                              ▲
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm p-0 px-1 text-light border-0"
+                              onClick={() =>
+                                moveLayer(mapIndex, layerIndex, "down")
+                              }
+                              disabled={
+                                layerIndex === mapItem.layers.length - 1
+                              }
+                              style={{
+                                opacity:
+                                  layerIndex === mapItem.layers.length - 1
+                                    ? 0.3
+                                    : 1,
+                                color:
+                                  layerIndex === mapItem.layers.length - 1
+                                    ? "#6C757D"
+                                    : "#ffffff",
+                              }}
+                            >
+                              ▼
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -621,11 +688,14 @@ function WebGIS() {
                         className="mt-2 p-2 rounded text-light"
                         style={{
                           fontSize: "0.8rem",
-                          backgroundColor: "#1E293B",
-                          border: "1px solid #334155",
+                          backgroundColor: "rgba(0, 0, 0, 0.2)", // Transparan di atas Teal
+                          border: "1px solid #6C757D", // Border Grey
                         }}
                       >
-                        <div className="fw-bold text-warning mb-1">
+                        <div
+                          className="fw-bold mb-1"
+                          style={{ color: "#DD5E2D" }}
+                        >
                           <i className="bi bi-file-text me-1"></i> Deskripsi:
                         </div>
                         <p
@@ -640,7 +710,7 @@ function WebGIS() {
                 );
               })}
 
-              <hr style={{ borderColor: "#334155" }} className="my-4" />
+              <hr style={{ borderColor: "#6C757D" }} className="my-4" />
 
               {/* 🗺️ SEKSI BASEMAP SELECTION */}
               <div className="ps-1">
@@ -666,7 +736,7 @@ function WebGIS() {
                         width: "1.1rem",
                         height: "1.1rem",
                         cursor: "pointer",
-                        accentColor: "#F16022",
+                        accentColor: "#DD5E2D", // 🟠 Aksen Terracotta
                       }}
                     />
                     <label
@@ -692,7 +762,7 @@ function WebGIS() {
                         width: "1.1rem",
                         height: "1.1rem",
                         cursor: "pointer",
-                        accentColor: "#F16022",
+                        accentColor: "#DD5E2D", // 🟠 Aksen Terracotta
                       }}
                     />
                     <label
@@ -718,7 +788,7 @@ function WebGIS() {
                         width: "1.1rem",
                         height: "1.1rem",
                         cursor: "pointer",
-                        accentColor: "#F16022",
+                        accentColor: "#DD5E2D", // 🟠 Aksen Terracotta
                       }}
                     />
                     <label
@@ -734,7 +804,7 @@ function WebGIS() {
             </div>
           </div>
 
-          <hr style={{ borderColor: "#334155" }} className="my-4" />
+          <hr style={{ borderColor: "#6C757D" }} className="my-4" />
         </div>
 
         {/* MAP AREA */}
@@ -787,6 +857,8 @@ function WebGIS() {
               {layers.flatMap((mapItem) =>
                 mapItem.layers
                   .filter((l) => activeLayers.includes(l.nama_layer))
+                  .reverse()
+                  .slice()
                   .map((layer) => (
                     <GeoJSON
                       key={layer.id}
@@ -881,26 +953,29 @@ function WebGIS() {
                   width: "90%",
                   borderRadius: "12px",
                   overflow: "hidden",
-                  backgroundColor: "rgba(15, 23, 42, 0.95)", // Slate Dark
+                  backgroundColor: "rgba(17, 82, 88, 0.95)", // 🟢 Deep Teal dengan transparansi
                   backdropFilter: "blur(8px)",
-                  borderColor: "#1E293B",
+                  borderColor: "#6C757D", // 🩶 Border Grey
                 }}
               >
                 {/* Header Pop-up */}
                 <div
                   className="card-header d-flex justify-content-between align-items-center py-2 px-3"
                   style={{
-                    backgroundColor: "#1E293B",
-                    borderBottom: "1px solid #334155",
+                    backgroundColor: "rgba(0, 0, 0, 0.2)", // Sedikit lebih gelap dari body card
+                    borderBottom: "1px solid #6C757D", // 🩶 Border Grey
                   }}
                 >
                   <h6 className="m-0 fw-bold small text-truncate text-light">
                     <i
                       className="bi bi-newspaper me-2"
-                      style={{ color: "#F16022" }}
+                      style={{ color: "#DD5E2D" }} // 🟠 Icon Terracotta
                     ></i>
                     Berita Terkini —{" "}
-                    <span className="text-warning">{selectedLocationName}</span>
+                    <span style={{ color: "#DD5E2D" }}>
+                      {selectedLocationName}
+                    </span>{" "}
+                    {/* 🟠 Text Terracotta */}
                   </h6>
                   <button
                     type="button"
@@ -928,7 +1003,10 @@ function WebGIS() {
 
                     if (filteredBerita.length === 0) {
                       return (
-                        <p className="text-muted small text-center my-3">
+                        <p
+                          className="text-light-50 small text-center my-3"
+                          style={{ color: "rgba(255, 255, 255, 0.7)" }}
+                        >
                           Belum ada berita untuk lokasi ini.
                         </p>
                       );
@@ -955,7 +1033,8 @@ function WebGIS() {
                           className="card mb-2 border-0 shadow-sm overflow-hidden"
                           style={{
                             cursor: "pointer",
-                            backgroundColor: "#1E293B", // Card item gelap
+                            backgroundColor: "rgba(0, 0, 0, 0.25)", // Card item lebih gelap
+                            border: "1px solid rgba(108, 117, 125, 0.3)", // Subtle Grey Border
                           }}
                           onClick={() =>
                             navigate(`/berita/selengkapnya/${berita.uuid}`)
@@ -963,7 +1042,7 @@ function WebGIS() {
                         >
                           {/* d-flex untuk membuat gambar di kiri & teks di kanan */}
                           <div className="d-flex align-items-center">
-                            {/* Gambar di sebelah kiri (Sesuai kode awal kamu) */}
+                            {/* Gambar di sebelah kiri */}
                             {berita.image_berita && (
                               <img
                                 src={`http://127.0.0.1:8000/Berita/${berita.image_berita}`}
@@ -989,7 +1068,10 @@ function WebGIS() {
 
                               <p
                                 className="mb-0 text-truncate"
-                                style={{ fontSize: "11px", color: "#94A3B8" }}
+                                style={{
+                                  fontSize: "11px",
+                                  color: "rgba(255, 255, 255, 0.65)",
+                                }} // Teks sekunder terang/soft
                                 title={deskripsiClean}
                               >
                                 {deskripsiClean}
@@ -1012,38 +1094,43 @@ function WebGIS() {
               height: "35%",
               width: "100%",
               overflow: "hidden",
-              backgroundColor: "#0F172A", // Slate Dark Background
+              backgroundColor: "rgba(17, 82, 88, 0.95)", // 🟢 Deep Teal
+              borderColor: "#6C757D", // 🩶 Slate Grey Border
             }}
           >
             <div className="row g-3 h-100">
-              {/* CARD 1: INFORMASI ATRIBUT OBJEK (KIRI - LEBAR 7 COLUMN) */}
+              {/* CARD 1: INFORMASI ATRIBUT OBJEK (KIRI - 7 COLUMNS) */}
               <div className="col-md-7 h-100">
                 <div
-                  className="card h-100 border-0 shadow-sm d-flex flex-column p-3"
+                  className="card h-100 border shadow-sm d-flex flex-column p-3"
                   style={{
-                    backgroundColor: "#1E293B", // Dark Card
-                    borderColor: "#334155",
+                    backgroundColor: "rgba(0, 0, 0, 0.25)", // Darker Deep Teal Overlay
+                    borderColor: "#6C757D", // 🩶 Slate Grey Border
                   }}
                 >
                   {/* Header Card Atribut */}
-                  <div className="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary">
+                  <div
+                    className="d-flex justify-content-between align-items-center mb-2 pb-2"
+                    style={{ borderBottom: "1px solid #6C757D" }}
+                  >
                     <h6
                       className="m-0 fw-bold text-light text-uppercase tracking-wider d-flex align-items-center"
                       style={{ fontSize: "0.85rem" }}
                     >
                       <i
                         className="bi bi-info-circle me-2 fs-6"
-                        style={{ color: "#F16022" }}
+                        style={{ color: "#DD5E2D" }} // 🟠 Terracotta Accent
                       ></i>
                       Informasi Atribut Objek
                     </h6>
                     {selectedFeature && (
                       <button
-                        className="btn btn-sm btn-outline-warning py-0 px-2"
+                        className="btn btn-sm py-0 px-2"
                         style={{
                           fontSize: "0.75rem",
-                          color: "#F16022",
-                          borderColor: "#F16022",
+                          color: "#DD5E2D",
+                          borderColor: "#DD5E2D",
+                          backgroundColor: "transparent",
                         }}
                         onClick={() => setSelectedFeature(null)}
                       >
@@ -1057,18 +1144,25 @@ function WebGIS() {
                     {selectedFeature ? (
                       <div className="table-responsive">
                         <table
-                          className="table table-sm table-dark table-hover align-middle border-secondary m-0"
+                          className="table table-sm table-dark table-hover align-middle m-0"
                           style={{
                             fontSize: "0.85rem",
-                            backgroundColor: "#0F172A",
+                            backgroundColor: "rgba(0, 0, 0, 0.2)",
                           }}
                         >
                           <thead>
-                            <tr style={{ backgroundColor: "#0F172A" }}>
-                              <th style={{ width: "35%", color: "#94A3B8" }}>
+                            <tr
+                              style={{ backgroundColor: "rgba(0, 0, 0, 0.4)" }}
+                            >
+                              <th
+                                style={{
+                                  width: "35%",
+                                  color: "rgba(255, 255, 255, 0.7)",
+                                }}
+                              >
                                 Atribut
                               </th>
-                              <th style={{ color: "#94A3B8" }}>
+                              <th style={{ color: "rgba(255, 255, 255, 0.7)" }}>
                                 Nilai (Value)
                               </th>
                             </tr>
@@ -1078,13 +1172,15 @@ function WebGIS() {
                               ([key, value]) => (
                                 <tr
                                   key={key}
-                                  style={{ borderColor: "#334155" }}
+                                  style={{
+                                    borderColor: "rgba(108, 117, 125, 0.4)",
+                                  }}
                                 >
                                   <td
                                     className="fw-semibold"
                                     style={{
-                                      color: "#CBD5E1",
-                                      backgroundColor: "#1E293B",
+                                      color: "#E2E8F0",
+                                      backgroundColor: "rgba(0, 0, 0, 0.2)",
                                     }}
                                   >
                                     {key}
@@ -1102,21 +1198,24 @@ function WebGIS() {
                       <div
                         className="h-100 d-flex flex-column align-items-center justify-content-center rounded-3 p-3 border border-dashed"
                         style={{
-                          backgroundColor: "#0F172A",
-                          borderColor: "#334155",
-                          color: "#64748B",
+                          backgroundColor: "rgba(0, 0, 0, 0.2)",
+                          borderColor: "#6C757D",
+                          color: "rgba(255, 255, 255, 0.6)",
                         }}
                       >
                         <i
-                          className="bi bi-cursor-fill mb-1 opacity-50"
-                          style={{ fontSize: "1.5rem", color: "#F16022" }}
+                          className="bi bi-cursor-fill mb-1 opacity-75"
+                          style={{ fontSize: "1.5rem", color: "#DD5E2D" }} // 🟠 Terracotta Accent
                         ></i>
                         <span className="fw-bold text-light small">
                           Tidak ada objek terpilih
                         </span>
                         <p
                           className="text-center m-0 small"
-                          style={{ maxWidth: "350px", color: "#94A3B8" }}
+                          style={{
+                            maxWidth: "350px",
+                            color: "rgba(255, 255, 255, 0.65)",
+                          }}
                         >
                           Klik area atau fitur spasial pada peta untuk melihat
                           detail atribut.
@@ -1127,15 +1226,15 @@ function WebGIS() {
                 </div>
               </div>
 
-              {/* CARD 2: WEATHER WIDGET (KANAN - LEBAR 5 COLUMN) */}
+              {/* CARD 2: WEATHER WIDGET (KANAN - 5 COLUMNS) */}
               <div className="col-md-5 h-100">
                 {loadingWeather ? (
                   <div
                     className="p-3 text-center border rounded-3 h-100 d-flex align-items-center justify-content-center"
                     style={{
-                      backgroundColor: "#1E293B",
-                      borderColor: "#334155",
-                      color: "#94A3B8",
+                      backgroundColor: "rgba(0, 0, 0, 0.25)",
+                      borderColor: "#6C757D",
+                      color: "rgba(255, 255, 255, 0.7)",
                     }}
                   >
                     <small>Memuat data cuaca...</small>
@@ -1145,10 +1244,11 @@ function WebGIS() {
                     const weather =
                       selectedWeatherCity ||
                       weatherList.find(
-                        (w) => w.city_name?.toLowerCase() === "Latimojong",
+                        (w) => w.city_name?.toLowerCase() === "latimojong",
                       ) ||
                       weatherList[0];
                     const condition = getWeatherCondition(weather.weather_id);
+
                     return (
                       <div className="card h-100 border-0 shadow-sm d-flex flex-column p-3 text-white position-relative overflow-hidden rounded-3">
                         {/* Background Video */}
@@ -1164,12 +1264,12 @@ function WebGIS() {
                           <source src={condition.video} type="video/mp4" />
                         </video>
 
-                        {/* Overlay Dark Gradient */}
+                        {/* Overlay Deep Teal / Dark Gradient */}
                         <div
                           className="position-absolute top-0 start-0 w-100 h-100"
                           style={{
                             background:
-                              "linear-gradient(180deg, rgba(15, 23, 42, 0.4) 0%, rgba(15, 23, 42, 0.85) 100%)",
+                              "linear-gradient(180deg, rgba(17, 82, 88, 0.5) 0%, rgba(10, 45, 50, 0.88) 100%)",
                             zIndex: 1,
                           }}
                         ></div>
@@ -1180,14 +1280,17 @@ function WebGIS() {
                           style={{ zIndex: 2 }}
                         >
                           {/* Header Kota & Kategori */}
-                          <div className="d-flex justify-content-between align-items-center pb-1 border-bottom border-white-50">
+                          <div
+                            className="d-flex justify-content-between align-items-center pb-1"
+                            style={{ borderBottom: "1px solid #6C757D" }}
+                          >
                             <h6
                               className="m-0 fw-bold text-uppercase tracking-wider d-flex align-items-center"
                               style={{ fontSize: "0.85rem" }}
                             >
                               <i
                                 className="bi bi-geo-alt-fill me-1"
-                                style={{ color: "#F16022" }}
+                                style={{ color: "#DD5E2D" }} // 🟠 Terracotta Icon
                               ></i>{" "}
                               {weather.city_name}
                             </h6>
@@ -1195,7 +1298,7 @@ function WebGIS() {
                               className="badge rounded-pill"
                               style={{
                                 fontSize: "0.65rem",
-                                backgroundColor: "#F16022",
+                                backgroundColor: "#DD5E2D", // 🟠 Terracotta Badge
                                 color: "#FFF",
                               }}
                             >
@@ -1248,13 +1351,17 @@ function WebGIS() {
                           </div>
 
                           {/* Detail Statistik Cuaca */}
-                          <div className="row g-2 pt-1 border-top border-white-50">
+                          <div
+                            className="row g-2 pt-1"
+                            style={{ borderTop: "1px solid #6C757D" }}
+                          >
                             <div className="col-4">
                               <div
-                                className="p-1 rounded-2 text-center border border-white-50"
+                                className="p-1 rounded-2 text-center"
                                 style={{
-                                  backgroundColor: "rgba(15, 23, 42, 0.4)",
+                                  backgroundColor: "rgba(0, 0, 0, 0.3)",
                                   backdropFilter: "blur(4px)",
+                                  border: "1px solid rgba(108, 117, 125, 0.5)",
                                 }}
                               >
                                 <i className="bi bi-droplet-fill text-info d-block mb-1"></i>
@@ -1275,10 +1382,11 @@ function WebGIS() {
 
                             <div className="col-4">
                               <div
-                                className="p-1 rounded-2 text-center border border-white-50"
+                                className="p-1 rounded-2 text-center"
                                 style={{
-                                  backgroundColor: "rgba(15, 23, 42, 0.4)",
+                                  backgroundColor: "rgba(0, 0, 0, 0.3)",
                                   backdropFilter: "blur(4px)",
+                                  border: "1px solid rgba(108, 117, 125, 0.5)",
                                 }}
                               >
                                 <i className="bi bi-wind text-warning d-block mb-1"></i>
@@ -1299,10 +1407,11 @@ function WebGIS() {
 
                             <div className="col-4">
                               <div
-                                className="p-1 rounded-2 text-center border border-white-50"
+                                className="p-1 rounded-2 text-center"
                                 style={{
-                                  backgroundColor: "rgba(15, 23, 42, 0.4)",
+                                  backgroundColor: "rgba(0, 0, 0, 0.3)",
                                   backdropFilter: "blur(4px)",
+                                  border: "1px solid rgba(108, 117, 125, 0.5)",
                                 }}
                               >
                                 <i className="bi bi-clouds-fill text-light d-block mb-1"></i>
@@ -1329,9 +1438,9 @@ function WebGIS() {
                   <div
                     className="p-3 text-center border rounded-3 h-100 d-flex align-items-center justify-content-center"
                     style={{
-                      backgroundColor: "#1E293B",
-                      borderColor: "#334155",
-                      color: "#94A3B8",
+                      backgroundColor: "rgba(0, 0, 0, 0.25)",
+                      borderColor: "#6C757D",
+                      color: "rgba(255, 255, 255, 0.7)",
                     }}
                   >
                     <small>Data cuaca tidak tersedia.</small>

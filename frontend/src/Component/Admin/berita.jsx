@@ -21,8 +21,6 @@ function Berita() {
   const [locations, setLocations] = useState([]);
   const [selectedLocationId, setSelectedLocationId] = useState("");
   const [selectedLocationName, setSelectedLocationName] = useState("");
-
-  // Modal
   const [editModal, setEditModal] = useState(false);
   const [editId, setEditId] = useState("");
   const [editJudul, setEditJudul] = useState({
@@ -34,6 +32,8 @@ function Berita() {
     deskripsi_berita_en: "",
   });
   const [editImg, setEditImg] = useState(null);
+  const [editLocationId, setEditLocationId] = useState("");
+  const [editLocationName, setEditLocationName] = useState("");
 
   const getLocations = async () => {
     try {
@@ -161,6 +161,19 @@ function Berita() {
     }
   };
 
+  const handleEditBeritaLocationChange = (e) => {
+    const locId = e.target.value;
+    setEditLocationId(locId);
+
+    if (!locId) {
+      setEditLocationName("");
+      return;
+    }
+
+    const foundLoc = locations.find((loc) => loc.id === parseInt(locId));
+    setEditLocationName(foundLoc ? foundLoc.name : "");
+  };
+
   const editBeritaData = async (e) => {
     e.preventDefault();
     const formData = new FormData();
@@ -168,9 +181,12 @@ function Berita() {
     formData.append("judul_berita_en", editJudul.judul_berita_en);
     formData.append("deskripsi_berita_id", editDeskrip.deskripsi_berita_id);
     formData.append("deskripsi_berita_en", editDeskrip.deskripsi_berita_en);
+
     if (editImg) {
       formData.append("image_berita", editImg);
     }
+    formData.append("location_id", editLocationId || "");
+    formData.append("location_name", editLocationName || "");
 
     try {
       Swal.fire({
@@ -181,6 +197,7 @@ function Berita() {
           Swal.showLoading();
         },
       });
+
       await axios.post(
         `http://127.0.0.1:8000/api/admin/berita/${editId}`,
         formData,
@@ -193,14 +210,18 @@ function Berita() {
       );
       setEditJudul({ judul_berita_id: "", judul_berita_en: "" });
       setEditDeskrip({ deskripsi_berita_id: "", deskripsi_berita_en: "" });
+      setEditLocationId("");
+      setEditLocationName("");
       setEditImg(null);
       setEditModal(false);
+
       await getBeritaData(false);
       Swal.close();
+
       await Swal.fire({
         icon: "success",
         title: "Berhasil!",
-        text: "Data alamat berhasil diperbarui.",
+        text: "Data berita berhasil diperbarui.",
         showConfirmButton: false,
         timer: 1500,
       });
@@ -266,6 +287,8 @@ function Berita() {
       deskripsi_berita_id: berita.deskripsi_berita_id,
       deskripsi_berita_en: berita.deskripsi_berita_en,
     });
+    setEditLocationId(berita.location_id || "");
+    setEditLocationName(berita.location_name || "");
     setEditImg(null);
     setEditId(berita.uuid);
     setEditModal(true);
@@ -565,6 +588,7 @@ function Berita() {
           </section>
 
           {/* SECTION 3: EDIT MODAL (CENTERED & MODERN) */}
+          {/* SECTION 3: EDIT MODAL */}
           {editModal && (
             <div
               className="modal show fade d-block"
@@ -594,6 +618,7 @@ function Berita() {
                       className="modal-body p-4"
                       style={{ maxHeight: "70vh", overflowY: "auto" }}
                     >
+                      {/* Judul ID */}
                       <div className="mb-3">
                         <label className="form-label fw-semibold text-muted">
                           {t("news_title_id_label")}
@@ -612,6 +637,8 @@ function Berita() {
                           required
                         />
                       </div>
+
+                      {/* Judul EN */}
                       <div className="mb-3">
                         <label className="form-label fw-semibold text-muted">
                           {t("news_title_en_label")}
@@ -630,6 +657,30 @@ function Berita() {
                           required
                         />
                       </div>
+
+                      {/* 🔹 Dropdown Lokasi di Modal Edit */}
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold text-muted">
+                          Pilih Lokasi Berita
+                        </label>
+                        <select
+                          className="form-select form-select-lg shadow-sm"
+                          style={{ borderRadius: "8px" }}
+                          value={editLocationId}
+                          onChange={handleEditBeritaLocationChange}
+                        >
+                          <option value="">
+                            -- Tanpa Lokasi / Pilih Lokasi --
+                          </option>
+                          {locations.map((loc) => (
+                            <option key={loc.id} value={loc.id}>
+                              {loc.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Deskripsi ID */}
                       <div className="mb-3">
                         <label className="form-label fw-semibold text-muted">
                           {t("news_description_id_label")}
@@ -648,6 +699,8 @@ function Berita() {
                           />
                         </div>
                       </div>
+
+                      {/* Deskripsi EN */}
                       <div className="mb-3">
                         <label className="form-label fw-semibold text-muted">
                           {t("news_description_en_label")}
@@ -666,6 +719,8 @@ function Berita() {
                           />
                         </div>
                       </div>
+
+                      {/* Upload File Image Edit */}
                       <div className="row g-3 align-items-center">
                         <div className="col-md-8">
                           <label className="form-label fw-semibold text-muted">
@@ -684,7 +739,9 @@ function Berita() {
                               {t("current_image_label")}
                             </label>
                             <img
-                              src={`http://localhost:8000/Berita/${encodeURIComponent(editJudul.image_berita)}`}
+                              src={`http://localhost:8000/Berita/${encodeURIComponent(
+                                editJudul.image_berita,
+                              )}`}
                               alt="Preview"
                               className="rounded shadow-sm border"
                               style={{
@@ -697,6 +754,7 @@ function Berita() {
                         )}
                       </div>
                     </div>
+
                     <div className="modal-footer bg-light px-4 py-3">
                       <button
                         type="button"
@@ -704,7 +762,7 @@ function Berita() {
                         className="btn btn-outline-secondary px-4 fw-semibold"
                         style={{ borderRadius: "8px" }}
                       >
-                        Close
+                        Batal
                       </button>
                       <button
                         type="submit"

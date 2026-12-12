@@ -301,7 +301,6 @@ class createAdmin extends Controller
                             $weather->weather_id   = 800;
                             $weather->weather_icon = "01d";
                         }
-
                         $weather->updated_at = now()->toDateTimeString();
                         $weather->save();
                     }
@@ -530,8 +529,6 @@ class createAdmin extends Controller
         $request->validate([
             'nama_peta'     => 'required|string|max:255',
             'deskrip_peta'  => 'required|string',
-            'nama_layer'    => 'required|string|max:255',
-            'geojson'       => 'required',
             'location_id'   => 'nullable|integer|exists:locations,id',
             'location_name' => 'nullable|string|max:255',
         ]);
